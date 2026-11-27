@@ -569,7 +569,7 @@ html.preload body{overflow:hidden}
       <div class="row solid"><div class="run"><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b></div></div>
       <div class="row ghost rev"><div class="run"><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b></div></div>
     </div>
-                                                                                    <div class="layer titles larp-t" aria-hidden="true">
+                                                                                        <div class="layer titles larp-t" aria-hidden="true">
       <div class="row ghost"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
       <div class="row ghost rev"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
     </div>
@@ -1239,6 +1239,8 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   .l-occ{position:absolute;left:0;top:0;z-index:10;pointer-events:none;background-image:var(--fg);background-size:var(--fgsz);background-position:center bottom;background-repeat:no-repeat;
     filter:brightness(.98) contrast(1.06) saturate(1.05);opacity:0;transition:opacity .35s ease}
   #larp.occ-on .l-occ{opacity:1}
+  html.larp-solo #drag .fig,html.larp-solo #drag .blurwrap{visibility:hidden}
+  .stat .in{will-change:transform,filter}
   .l-dots{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);display:flex;gap:6px;z-index:30;opacity:0;transition:opacity .3s}
   #larp.occ-on .l-dots{opacity:1}
   .l-dots i{width:5px;height:5px;border-radius:50%;background:rgba(236,235,232,.22);transition:background .25s,width .25s}
@@ -1376,21 +1378,31 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   const ORB=[1,4,5,6,7,8,2,3].map(i=>fls[i]), N=ORB.length;
   ORB.forEach(f=>{const s=document.createElement('span');s.className='shade';f.querySelector('.in').appendChild(s);f.sh=s});
   const occ=larp.querySelector('.l-occ'), lstick=larp.querySelector('.l-stick'), lfirst=larp.querySelector('.l-first'), dots=[...larp.querySelectorAll('.l-dots i')];
-  let rot=0, lastDot=-1;
+  let rot=0, lastDot=-1, lastT=0;
   const smooth=x=>x*x*(3-2*x);
+  ORB.forEach(f=>f.inn=f.querySelector('.in'));
   function orbit(st,vh){
     const span=Math.max(1,lfirst.offsetHeight-vh), s=Math.min(1,st/(span*.88))*(N-1), k=Math.floor(s), f=s-k;
     // each tile lingers in front, then the ring turns to the next one
-    const target=(k+smooth(Math.min(1,Math.max(0,(f-.25)/.5))))*(360/N);
-    rot+=(target-rot)*.2; if(Math.abs(target-rot)<.01)rot=target;
+    const target=(k+smooth(Math.min(1,Math.max(0,(f-.15)/.7))))*(360/N);
+    // frame-rate independent easing, so it glides the same at 60 or 120 fps
+    const now=performance.now(), dt=Math.min(50,lastT?now-lastT:16); lastT=now;
+    const prev=rot; rot+=(target-rot)*(1-Math.exp(-dt/85)); if(Math.abs(target-rot)<.01)rot=target;
+    // motion blur follows the ring's speed
+    const vel=Math.abs(rot-prev)/dt*16, blur=Math.min(2.5,Math.round(vel*.32*4)/4);
     const W=innerWidth, cx=W/2, cy=vh*.64, rx=W*.39, ry=vh*.14;
     ORB.forEach((t,i)=>{
       const a=(i*360/N-rot)*Math.PI/180, sn=Math.sin(a), c=Math.cos(a), d=(c+1)/2;
-      const x=cx+rx*sn-88, y=cy+ry*c-41, sc=.5+.5*d*d*d;
+      // near the front the ring is stretched sideways, so the two front cards part instead of piling up at the handover
+      const sw=Math.sign(sn)*Math.pow(Math.abs(sn),.62);
+      const x=cx+rx*sw-88, y=cy+ry*c-41, sc=.5+.5*d*d*d;
       t.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${(c*60).toFixed(1)}px) rotateY(${(sn*48).toFixed(1)}deg) rotateX(${(-8+ (1-d)*6).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
       t.sh.style.opacity=(.92*Math.pow(1-d,.7)).toFixed(2);
       // stacking follows depth: back half behind the copy of Hasan, front half above it, the nearest on top
-      const z=c>0?11+Math.round(c*9):1+Math.round((c+1)*8); if(t.zi!==z){t.zi=z;t.style.zIndex=z}
+      // the card that is arriving goes on top as soon as the turn starts, so there is no swap halfway through
+      const ct=Math.cos((i*360/N-target)*Math.PI/180), key=c+.6*ct;
+      const z=c>0?11+Math.round(Math.min(1,Math.max(0,(key+1.6)/3.2))*18):1+Math.round((c+1)*8); if(t.zi!==z){t.zi=z;t.style.zIndex=z}
+      const bl=c>-.2?blur:0; if(t.bl!==bl){t.bl=bl;t.inn.style.filter=bl?`blur(${bl}px)`:''}
     });
     const di=Math.round(rot/(360/N)); if(di!==lastDot){lastDot=di;dots.forEach((e,j)=>e.classList.toggle('on',j===di))}
     // a copy of Hasan between the back and front tiles, so tiles really pass behind him
@@ -1441,7 +1453,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   }
   function close(){
     if(busy||!root.classList.contains('larp'))return; busy=true;
-    root.classList.remove('larp'); run++; document.querySelectorAll('.larp-ac').forEach(c=>c.remove()); larp.classList.remove('dock-up','occ-on'); slots.forEach(s=>s.classList.remove('out')); fls.forEach(f=>{f.classList.remove('on','drop-in','rise');f.ox=f.oy=0});
+    root.classList.remove('larp','larp-solo'); run++; document.querySelectorAll('.larp-ac').forEach(c=>c.remove()); larp.classList.remove('dock-up','occ-on'); slots.forEach(s=>s.classList.remove('out')); fls.forEach(f=>{f.classList.remove('on','drop-in','rise');f.ox=f.oy=0});
     drag.style.transition='--r .9s cubic-bezier(.6,0,.4,1)'; drag.style.setProperty('--r','0px');
     setTimeout(()=>{cancelAnimationFrame(raf);drag.style.transform='';stage.style.transform='';larp.scrollTop=0;drag.style.transition='';root.classList.remove('larp-fx');busy=false;
       dispatchEvent(new Event('larp:closed'));stk.focus({preventScroll:true})},950);
@@ -1469,6 +1481,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
       rot=0; lastDot=-1;
       fls.forEach((f,i)=>{f.ox=f.oy=0;f.zs=1;f.classList.remove('rise');setTimeout(()=>{if(me===run){f.classList.add('on','rise')}},reduce?0:650+i*70)});
       setTimeout(()=>{if(me===run)larp.classList.add('occ-on')},reduce?0:1100);
+      setTimeout(()=>{if(me===run&&larp.classList.contains('occ-on'))root.classList.add('larp-solo')},reduce?60:1500);
       return}
     fls.forEach(f=>{f.zs=1;f.oy=0;
       const [bx]=base(f), cw=f.querySelector('.in').offsetWidth||200, left=bx+cw/2<innerWidth/2;
