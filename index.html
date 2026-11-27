@@ -569,7 +569,7 @@ html.preload body{overflow:hidden}
       <div class="row solid"><div class="run"><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b></div></div>
       <div class="row ghost rev"><div class="run"><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b></div></div>
     </div>
-                                                                                                            <div class="layer titles larp-t" aria-hidden="true">
+                                                                                                                <div class="layer titles larp-t" aria-hidden="true">
       <div class="row ghost"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
       <div class="row ghost rev"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
     </div>
@@ -1140,6 +1140,8 @@ html.larp .larp-t{opacity:1;transition-delay:.4s}
 /* overlay */
 #larp{position:fixed;inset:0;z-index:39;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;visibility:hidden;opacity:0;transition:opacity .5s ease,visibility 0s .5s;scrollbar-width:thin}
 html.larp #larp{visibility:visible;opacity:1;transition:opacity .5s ease .3s}
+/* while LARP is open the homepage behind must not move, even on a hard fling */
+html.larp,html.larp body{overflow:hidden;overscroll-behavior:none}
 .l-first{position:relative;height:165svh;pointer-events:none}
 .l-stick{position:sticky;top:0;height:100svh;min-height:560px;perspective:1100px}
 #larp.hit{cursor:pointer}
@@ -1529,6 +1531,8 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
     });
   }
   addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  // safety net: if the page behind still gets scrolled while LARP is open, put it straight back
+  addEventListener('scroll',()=>{if(root.classList.contains('larp')&&scrollY>0)scrollTo(0,0)},{passive:true});
 
   // chat flow below the fold, same as the landing page: question types, agent thinks, answer lands
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
