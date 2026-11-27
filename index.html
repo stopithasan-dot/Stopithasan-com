@@ -569,7 +569,7 @@ html.preload body{overflow:hidden}
       <div class="row solid"><div class="run"><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b></div></div>
       <div class="row ghost rev"><div class="run"><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b></div></div>
     </div>
-                                                                                                                <div class="layer titles larp-t" aria-hidden="true">
+                                                                                                                    <div class="layer titles larp-t" aria-hidden="true">
       <div class="row ghost"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
       <div class="row ghost rev"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
     </div>
@@ -1384,7 +1384,8 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   const ORB=[1,4,5,6,7,8,2,3].map(i=>fls[i]), N=ORB.length;
   ORB.forEach(f=>{const s=document.createElement('span');s.className='shade';f.querySelector('.in').appendChild(s);f.sh=s});
   const occ=larp.querySelector('.l-occ'), lstick=larp.querySelector('.l-stick'), lfirst=larp.querySelector('.l-first'), dots=[...larp.querySelectorAll('.l-dots i')];
-  let rot=0, lastDot=-1, lastT=0;
+  let rot=0, lastDot=-1, lastT=0, SH=0;
+  addEventListener('resize',()=>{SH=0},{passive:true});
   const smooth=x=>x*x*(3-2*x);
   ORB.forEach(f=>f.inn=f.querySelector('.in'));
   function orbit(st,vh){
@@ -1426,7 +1427,9 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   fls.forEach(f=>f.h=0);
   function loop(t){
     tx+=(mx-tx)*.07; ty+=(my-ty)*.07;
-    const vh=innerHeight, st=larp.scrollTop, ph_=phone(), hold=ph_?Math.max(1,lfirst.offsetHeight-vh):vh*.65, p=Math.min(1,st/hold);
+    // phones: measure against the sticky block (100svh), not innerHeight. Mobile browsers change innerHeight
+    // while the address bar slides away mid-scroll, and that was shifting the whole ring down
+    const ph_=phone(), vh=ph_?(SH||(SH=lstick.offsetHeight)):innerHeight, st=larp.scrollTop, hold=ph_?Math.max(1,lfirst.offsetHeight-vh):vh*.65, p=Math.min(1,st/hold);
     if(ph_){if(fls[0].style.transform!=='none')fls[0].style.transform='none';orbit(st,vh)}
     else fls.forEach(f=>{const z=+f.dataset.z, ph=+f.dataset.p;
       f.h+=((f.hov?1:0)-f.h)*.15;
