@@ -487,6 +487,12 @@ html.scrolled .bar::before{opacity:1}
 @media (hover:none) and (pointer:coarse){
   .rail .nav-x{display:none}
 }
+
+/* phone: finer dot screen so his face reads clearly */
+@media (max-width:760px){
+  .halftone{opacity:.5;background-image:radial-gradient(circle,rgba(0,0,0,.6) .55px,transparent 1px),radial-gradient(circle,rgba(255,255,255,.16) .45px,transparent .9px);
+    background-size:2.5px 2.5px,2.5px 2.5px;background-position:0 0,1.25px 1.25px}
+}
 </style>
 
 
@@ -563,7 +569,7 @@ html.preload body{overflow:hidden}
       <div class="row solid"><div class="run"><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b></div></div>
       <div class="row ghost rev"><div class="run"><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b></div></div>
     </div>
-                                                                <div class="layer titles larp-t" aria-hidden="true">
+                                                                                    <div class="layer titles larp-t" aria-hidden="true">
       <div class="row ghost"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
       <div class="row ghost rev"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
     </div>
@@ -1149,6 +1155,7 @@ html.larp-fx #stage{-webkit-mask-image:linear-gradient(#000 calc(100% - 220px),r
 .fl.on{opacity:1;transition:none}
 .fl>.in{transition:box-shadow .3s,border-color .3s}
 .fl.drop-in>.in{animation:land .45s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes rise{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
 @keyframes land{0%{transform:scale(1.03)}100%{transform:none}}
 .larp-ac.grab svg{transform:scale(.86);transition:transform .12s}
 .l-dock{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:6;display:flex;align-items:center;gap:4px;padding:6px 8px;
@@ -1217,9 +1224,28 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
 @media (max-width:760px){
   .l-kick{top:84px}
   .big .n{font-size:clamp(64px,21vw,110px)}
-  .stat .in{min-width:0;padding:10px 12px;border-radius:12px}
-  .stat .n{font-size:22px}
-  .stat .k{font-size:9px;letter-spacing:.06em}
+  /* phone: no agents. The stats orbit around Hasan in 3D as you scroll, coming to the front one by one */
+  .l-dock{display:none}
+  .l-first{height:calc(100svh + 7 * 46svh + 30svh)}
+  .stat{left:0!important;top:0!important;width:176px;z-index:1}
+  .big{z-index:30}
+  /* tiles are drawn at full size and only ever scaled down, so text stays sharp. The stacked bottom edge gives them thickness */
+  .stat .in{position:relative;min-width:0;width:100%;height:82px;padding:14px 16px;border-radius:16px;display:flex;flex-direction:column;justify-content:center;
+    background:linear-gradient(160deg,#2e2d30,#161618 62%);border-color:rgba(236,235,232,.16);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 #0e0e0f,0 4px 0 #0b0b0c,0 6px 0 #09090a,0 26px 40px -16px rgba(0,0,0,.95)}
+  .stat .shade{position:absolute;inset:-1px;border-radius:inherit;background:#141415;opacity:0;pointer-events:none}
+  .stat .n{font-size:30px}
+  .stat .k{font-size:10px;letter-spacing:.08em;margin-top:7px;white-space:nowrap}
+  .l-occ{position:absolute;left:0;top:0;z-index:10;pointer-events:none;background-image:var(--fg);background-size:var(--fgsz);background-position:center bottom;background-repeat:no-repeat;
+    filter:brightness(.98) contrast(1.06) saturate(1.05);opacity:0;transition:opacity .35s ease}
+  #larp.occ-on .l-occ{opacity:1}
+  .l-dots{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);display:flex;gap:6px;z-index:30;opacity:0;transition:opacity .3s}
+  #larp.occ-on .l-dots{opacity:1}
+  .l-dots i{width:5px;height:5px;border-radius:50%;background:rgba(236,235,232,.22);transition:background .25s,width .25s}
+  .l-dots i.on{width:16px;border-radius:3px;background:var(--signal)}
+  .fl.rise>.in{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+}
+@media (min-width:761px){.l-occ,.l-dots,.stat .shade{display:none}
   .l-hint{display:none}
   .l-rest{padding-top:30px}
 }
@@ -1237,6 +1263,8 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
     <div class="fl stat" data-z="140" data-p="6"><div class="in" style="--d:6"><span class="n" data-n="750" data-s="K+">750<em>K+</em></span><span class="k">Saves</span></div></div>
     <div class="fl stat" data-z="60" data-p="7"><div class="in" style="--d:7"><span class="n" data-n="95" data-s="K+">95<em>K+</em></span><span class="k">Reposts</span></div></div>
     <div class="fl stat" data-z="110" data-p="8"><div class="in" style="--d:8"><span class="n" data-n="74" data-s="K+">74<em>K+</em></span><span class="k">Comments</span></div></div>
+    <div class="l-occ" aria-hidden="true"></div>
+    <div class="l-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="l-hint">Scroll ↓</div>
   </div></div>
   <div class="l-dock" aria-hidden="true"><span class="l-dock-k">AGENTS</span></div>
@@ -1339,7 +1367,37 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   const LAY={ // [x%, y%] per piece: desktop and phone
     d:[[4,20],[6,55],[19,70],[5,82],[77,17],[84,33],[74,49],[84,64],[75,79]],
     m:[[5,17],[3,65.5],[3,85],[35,85],[35,65.5],[67,65.5],[3,75.3],[35,75.3],[67,75.3]]};
-  function place(){const L=innerWidth<=760?LAY.m:LAY.d;fls.forEach((f,i)=>{f.style.setProperty('--x',L[i][0]+'%');f.style.setProperty('--y',L[i][1]+'%')})}
+  const phone=()=>innerWidth<=760;
+  function place(){
+    const L=phone()?LAY.m:LAY.d;
+    fls.forEach((f,i)=>{if(phone()&&i)return;f.style.setProperty('--x',L[i][0]+'%');f.style.setProperty('--y',L[i][1]+'%')});
+  }
+  // phone orbit: tiles sit on a tilted ring around Hasan. Order on the ring: followers, shares, likes, saves, reposts, comments, reels, year
+  const ORB=[1,4,5,6,7,8,2,3].map(i=>fls[i]), N=ORB.length;
+  ORB.forEach(f=>{const s=document.createElement('span');s.className='shade';f.querySelector('.in').appendChild(s);f.sh=s});
+  const occ=larp.querySelector('.l-occ'), lstick=larp.querySelector('.l-stick'), lfirst=larp.querySelector('.l-first'), dots=[...larp.querySelectorAll('.l-dots i')];
+  let rot=0, lastDot=-1;
+  const smooth=x=>x*x*(3-2*x);
+  function orbit(st,vh){
+    const span=Math.max(1,lfirst.offsetHeight-vh), s=Math.min(1,st/(span*.88))*(N-1), k=Math.floor(s), f=s-k;
+    // each tile lingers in front, then the ring turns to the next one
+    const target=(k+smooth(Math.min(1,Math.max(0,(f-.25)/.5))))*(360/N);
+    rot+=(target-rot)*.2; if(Math.abs(target-rot)<.01)rot=target;
+    const W=innerWidth, cx=W/2, cy=vh*.64, rx=W*.39, ry=vh*.14;
+    ORB.forEach((t,i)=>{
+      const a=(i*360/N-rot)*Math.PI/180, sn=Math.sin(a), c=Math.cos(a), d=(c+1)/2;
+      const x=cx+rx*sn-88, y=cy+ry*c-41, sc=.5+.5*d*d*d;
+      t.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${(c*60).toFixed(1)}px) rotateY(${(sn*48).toFixed(1)}deg) rotateX(${(-8+ (1-d)*6).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      t.sh.style.opacity=(.92*Math.pow(1-d,.7)).toFixed(2);
+      // stacking follows depth: back half behind the copy of Hasan, front half above it, the nearest on top
+      const z=c>0?11+Math.round(c*9):1+Math.round((c+1)*8); if(t.zi!==z){t.zi=z;t.style.zIndex=z}
+    });
+    const di=Math.round(rot/(360/N)); if(di!==lastDot){lastDot=di;dots.forEach((e,j)=>e.classList.toggle('on',j===di))}
+    // a copy of Hasan between the back and front tiles, so tiles really pass behind him
+    const r=fig.getBoundingClientRect(), sr=lstick.getBoundingClientRect();
+    occ.style.transform=`translate3d(${(r.left-sr.left).toFixed(1)}px,${(r.top-sr.top).toFixed(1)}px,0)`;
+    const w=Math.round(r.width), h=Math.round(r.height); if(occ.w!==w||occ.h!==h){occ.w=w;occ.h=h;occ.style.width=w+'px';occ.style.height=h+'px'}
+  }
   place(); addEventListener('resize',place);
   let mx=0,my=0,tx=0,ty=0,raf=0;
   const stkWrap=larp.querySelector('.stk2-wrap'), stk2=document.getElementById('stk2');
@@ -1348,8 +1406,9 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   fls.forEach(f=>f.h=0);
   function loop(t){
     tx+=(mx-tx)*.07; ty+=(my-ty)*.07;
-    const vh=innerHeight, st=larp.scrollTop, hold=vh*.65, p=Math.min(1,st/hold);
-    fls.forEach(f=>{const z=+f.dataset.z, ph=+f.dataset.p;
+    const vh=innerHeight, st=larp.scrollTop, ph_=phone(), hold=ph_?Math.max(1,lfirst.offsetHeight-vh):vh*.65, p=Math.min(1,st/hold);
+    if(ph_){if(fls[0].style.transform!=='none')fls[0].style.transform='none';orbit(st,vh)}
+    else fls.forEach(f=>{const z=+f.dataset.z, ph=+f.dataset.p;
       f.h+=((f.hov?1:0)-f.h)*.15;
       const bob=reduce?0:Math.sin(t/1000*1.1+ph*1.7)*7, sway=reduce?0:Math.sin(t/1000*.7+ph)*2.2;
       const k=z/100, ox=f.ox||0, oy=f.oy||0;
@@ -1357,10 +1416,10 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
       f.style.transform=`translate3d(${(-tx*36*k+ox).toFixed(2)}px,${(-ty*28*k+bob-p*40*k+oy).toFixed(2)}px,${(z*.6+f.h*70).toFixed(1)}px) rotateY(${(tx*16+sway).toFixed(2)}deg) rotateX(${(-ty*12).toFixed(2)}deg) scale(${((f.zs==null?1:f.zs)*(1+f.h*.05)).toFixed(3)})`;
     });
     // like the landing page: Hasan pushes in for the first part of the scroll, then the whole scene scrolls away
-    drag.style.transform=`scale(${(1+p*.1).toFixed(4)})`;
+    drag.style.transform=`scale(${(1+p*(ph_?.05:.1)).toFixed(4)})`;
     stage.style.transform=`translate3d(0,${(-Math.max(0,st-hold)).toFixed(1)}px,0)`;
     larp.classList.toggle('away',st>hold);
-    const sr=stk.getBoundingClientRect(); stkWrap.style.transform=`translate3d(${(sr.left+sr.width/2-stkWrap.offsetWidth/2).toFixed(1)}px,${(sr.top+sr.height/2-stkWrap.offsetHeight/2).toFixed(1)}px,0)`;
+    const sr=stk.getBoundingClientRect(), lift=ph_?40:0; stkWrap.style.transform=`translate3d(${(sr.left+sr.width/2-stkWrap.offsetWidth/2).toFixed(1)}px,${(sr.top+sr.height/2-stkWrap.offsetHeight/2-lift).toFixed(1)}px,0)`;
     raf=requestAnimationFrame(loop);
   }
 
@@ -1382,7 +1441,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   }
   function close(){
     if(busy||!root.classList.contains('larp'))return; busy=true;
-    root.classList.remove('larp'); run++; document.querySelectorAll('.larp-ac').forEach(c=>c.remove()); larp.classList.remove('dock-up'); slots.forEach(s=>s.classList.remove('out')); fls.forEach(f=>{f.classList.remove('on','drop-in');f.ox=f.oy=0});
+    root.classList.remove('larp'); run++; document.querySelectorAll('.larp-ac').forEach(c=>c.remove()); larp.classList.remove('dock-up','occ-on'); slots.forEach(s=>s.classList.remove('out')); fls.forEach(f=>{f.classList.remove('on','drop-in','rise');f.ox=f.oy=0});
     drag.style.transition='--r .9s cubic-bezier(.6,0,.4,1)'; drag.style.setProperty('--r','0px');
     setTimeout(()=>{cancelAnimationFrame(raf);drag.style.transform='';stage.style.transform='';larp.scrollTop=0;drag.style.transition='';root.classList.remove('larp-fx');busy=false;
       dispatchEvent(new Event('larp:closed'));stk.focus({preventScroll:true})},950);
@@ -1406,6 +1465,11 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   const slots=CREW.map(([n,acc])=>{const s=document.createElement('span');s.className='l-slot';s.style.color=acc?'var(--signal)':'var(--ink)';s.innerHTML=arrow;dock.appendChild(s);return s});
   function build(){
     const me=++run;
+    if(phone()){ // phone: no agent cursors, the stats simply rise in one after another
+      rot=0; lastDot=-1;
+      fls.forEach((f,i)=>{f.ox=f.oy=0;f.zs=1;f.classList.remove('rise');setTimeout(()=>{if(me===run){f.classList.add('on','rise')}},reduce?0:650+i*70)});
+      setTimeout(()=>{if(me===run)larp.classList.add('occ-on')},reduce?0:1100);
+      return}
     fls.forEach(f=>{f.zs=1;f.oy=0;
       const [bx]=base(f), cw=f.querySelector('.in').offsetWidth||200, left=bx+cw/2<innerWidth/2;
       f.ox=reduce?0:(left?-(bx+cw)-6:innerWidth-bx+6); f.classList.add('on')});
