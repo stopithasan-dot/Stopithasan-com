@@ -569,7 +569,7 @@ html.preload body{overflow:hidden}
       <div class="row solid"><div class="run"><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b></div></div>
       <div class="row ghost rev"><div class="run"><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b></div></div>
     </div>
-                                                                                                                    <div class="layer titles larp-t" aria-hidden="true">
+                                                                                                                            <div class="layer titles larp-t" aria-hidden="true">
       <div class="row ghost"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
       <div class="row ghost rev"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
     </div>
@@ -1228,6 +1228,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   .big .n{font-size:clamp(64px,21vw,110px)}
   /* phone: no agents. The stats orbit around Hasan in 3D as you scroll, coming to the front one by one */
   .l-dock{display:none}
+  #larp{touch-action:pan-y}
   .l-hint{display:none!important}
   .l-first{height:calc(100svh + 7 * 46svh + 30svh)}
   .stat{left:0!important;top:0!important;width:176px;z-index:1}
@@ -1477,7 +1478,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   back.addEventListener('click',close); back2.addEventListener('click',close); stk2.addEventListener('click',close);
   // in LARP mode, tapping Hasan takes you back too
   larp.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')larp.classList.toggle('hit',!busy&&!e.target.closest('.fl,.l-rest,button')&&onHasan(e.clientX,e.clientY))},{passive:true});
-  larp.addEventListener('click',e=>{if(e.target.closest('.fl,.l-rest,button,a'))return;if(onHasan(e.clientX,e.clientY))close()});
+  larp.addEventListener('click',e=>{if(performance.now()<noClickUntil)return;if(e.target.closest('.fl,.l-rest,button,a'))return;if(onHasan(e.clientX,e.clientY))close()});
 
   // agents fly in and drop each achievement into place
   const arrow='<svg viewBox="0 0 18 18"><path d="M2 1.5 L15.5 9 L9.3 10.3 L6.4 16 Z" fill="currentColor" stroke="#141415" stroke-width="1.2" stroke-linejoin="round"/></svg>';
@@ -1534,6 +1535,34 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
     });
   }
   addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  // phone: swipe the orbit sideways. A horizontal swipe drives the same scroll position as scrolling down,
+  // so swiping and scrolling always stay in step. Swipe left = next card, right = previous; it snaps to a card on release
+  let sw=null, noClickUntil=0;
+  const stepPx=()=>{const h=SH||(SH=lstick.offsetHeight);return Math.max(1,lfirst.offsetHeight-h)*.88/(N-1)};
+  larp.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||!phone()||!root.classList.contains('larp')||e.target.closest('button,a,.l-rest'))return;
+    const span=lfirst.offsetHeight-(SH||(SH=lstick.offsetHeight)); if(larp.scrollTop>span-4)return;
+    sw={id:e.pointerId,x:e.clientX,y:e.clientY,st:larp.scrollTop,on:false,lx:e.clientX,lt:performance.now(),v:0};
+  },{passive:true});
+  larp.addEventListener('pointermove',e=>{
+    if(!sw||e.pointerId!==sw.id)return;
+    const dx=e.clientX-sw.x, dy=e.clientY-sw.y;
+    if(!sw.on){if(Math.abs(dx)<8&&Math.abs(dy)<8)return; if(Math.abs(dx)<=Math.abs(dy)*1.1){sw=null;return} sw.on=true}
+    const now=performance.now(); sw.v=(e.clientX-sw.lx)/Math.max(1,now-sw.lt); sw.lx=e.clientX; sw.lt=now;
+    // about two thirds of the screen width of swipe = one card
+    const span=lfirst.offsetHeight-(SH||(SH=lstick.offsetHeight));
+    larp.scrollTop=Math.min(span*.88+1,Math.max(0,sw.st-dx*stepPx()/(innerWidth*.68)));
+  },{passive:true});
+  const endSwipe=e=>{
+    if(!sw||e.pointerId!==sw.id)return; const s=sw; sw=null; if(!s.on)return;
+    noClickUntil=performance.now()+350;
+    const step=stepPx(), k0=Math.round(s.st/step); let k=Math.round(larp.scrollTop/step);
+    // a short swipe or flick still moves exactly one card
+    if(k===k0&&(Math.abs(s.v)>.3||Math.abs(s.lx-s.x)>40))k=k0+(s.lx<s.x?1:-1);
+    k=Math.min(N-1,Math.max(0,k)); larp.scrollTo({top:k*step,behavior:'smooth'});
+  };
+  larp.addEventListener('pointerup',endSwipe,{passive:true});
+  larp.addEventListener('pointercancel',endSwipe,{passive:true});
   // safety net: if the page behind still gets scrolled while LARP is open, put it straight back
   addEventListener('scroll',()=>{if(root.classList.contains('larp')&&scrollY>0)scrollTo(0,0)},{passive:true});
 
