@@ -569,7 +569,7 @@ html.preload body{overflow:hidden}
       <div class="row solid"><div class="run"><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b><b>Stopithasan</b></div></div>
       <div class="row ghost rev"><div class="run"><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b><b>AI Filmmaker</b></div></div>
     </div>
-                                                                                                                                <div class="layer titles larp-t" aria-hidden="true">
+                                                                                                                                        <div class="layer titles larp-t" aria-hidden="true">
       <div class="row ghost"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
       <div class="row ghost rev"><div class="run"><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b><b>LARP</b></div></div>
     </div>
@@ -779,8 +779,7 @@ html.preload body{overflow:hidden}
   let mx=0,my=0,tx=0,ty=0,sp=0,last='';
   const shadow=l3.querySelector('.blurwrap.c');
 
-  // mouse only: on phones a finger drag must not tilt the hero (it made the photo wiggle while scrolling)
-  addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse')return; mx=(e.clientX/innerWidth-.5); my=(e.clientY/innerHeight-.5); },{passive:true});
+  addEventListener('pointermove',e=>{ mx=(e.clientX/innerWidth-.5); my=(e.clientY/innerHeight-.5); },{passive:true});
 
   function frame(){
     tx+=(mx-tx)*.08; ty+=(my-ty)*.08; if(Math.abs(mx-tx)<.0005)tx=mx; if(Math.abs(my-ty)<.0005)ty=my;
@@ -1387,7 +1386,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   ORB.forEach(f=>{const s=document.createElement('span');s.className='shade';f.querySelector('.in').appendChild(s);f.sh=s});
   const occ=larp.querySelector('.l-occ'), lstick=larp.querySelector('.l-stick'), lfirst=larp.querySelector('.l-first'), dots=[...larp.querySelectorAll('.l-dots i')];
   let rot=0, lastDot=-1, lastT=0, SH=0;
-  addEventListener('resize',()=>{SH=0;occ.w=0},{passive:true});
+  addEventListener('resize',()=>{SH=0},{passive:true});
   const smooth=x=>x*x*(3-2*x);
   ORB.forEach(f=>f.inn=f.querySelector('.in'));
   function orbit(st,vh){
@@ -1416,7 +1415,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
     const di=Math.round(rot/(360/N)); if(di!==lastDot){lastDot=di;dots.forEach((e,j)=>e.classList.toggle('on',j===di))}
     // a copy of Hasan between the back and front tiles, so tiles really pass behind him.
     // After the orbit it stays put inside the sticky block, so it scrolls away natively with the page (no jitter)
-    if(occ.w)return; // measured once, then left alone: following the photo every frame made it wiggle
+    if(st>span+2&&occ.w)return;
     const r=fig.getBoundingClientRect(), sr=lstick.getBoundingClientRect();
     occ.style.transform=`translate3d(${(r.left-sr.left).toFixed(1)}px,${(r.top-sr.top).toFixed(1)}px,0)`;
     const w=Math.round(r.width), h=Math.round(r.height); if(occ.w!==w||occ.h!==h){occ.w=w;occ.h=h;occ.style.width=w+'px';occ.style.height=h+'px'}
@@ -1424,7 +1423,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
   place(); addEventListener('resize',place);
   let mx=0,my=0,tx=0,ty=0,raf=0;
   const stkWrap=larp.querySelector('.stk2-wrap'), stk2=document.getElementById('stk2');
-  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+  addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
   fls.forEach(f=>{f.addEventListener('pointerenter',()=>f.hov=1);f.addEventListener('pointerleave',()=>f.hov=0)});
   fls.forEach(f=>f.h=0);
   function loop(t){
@@ -1441,7 +1440,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
       f.style.transform=`translate3d(${(-tx*36*k+ox).toFixed(2)}px,${(-ty*28*k+bob-p*40*k+oy).toFixed(2)}px,${(z*.6+f.h*70).toFixed(1)}px) rotateY(${(tx*16+sway).toFixed(2)}deg) rotateX(${(-ty*12).toFixed(2)}deg) scale(${((f.zs==null?1:f.zs)*(1+f.h*.05)).toFixed(3)})`;
     });
     // like the landing page: Hasan pushes in for the first part of the scroll, then the whole scene scrolls away
-    if(!ph_)drag.style.transform=`scale(${(1+p*.1).toFixed(4)})`; else if(drag.style.transform)drag.style.transform='';
+    drag.style.transform=`scale(${(1+p*(ph_?.05:.1)).toFixed(4)})`;
     if(ph_){ // phone: the stage never moves (JS-moved layers jitter against native scroll); it just fades as the page scrolls on
       if(stage.style.transform)stage.style.transform='';
       const o=(1-Math.min(1,Math.max(0,(st-hold)/(vh*.45)))).toFixed(2); if(stage.style.opacity!==o)stage.style.opacity=o;
@@ -1497,7 +1496,7 @@ html.larp .stk2-wrap .larp-stk{position:relative;left:auto;top:auto;opacity:1;vi
     if(phone()){ // phone: no agent cursors, the stats simply rise in one after another
       rot=0; lastDot=-1;
       fls.forEach((f,i)=>{f.ox=f.oy=0;f.zs=1;f.classList.remove('rise');setTimeout(()=>{if(me===run){f.classList.add('on','rise')}},reduce?0:650+i*70)});
-      setTimeout(()=>{if(me===run){occ.w=0;larp.classList.add('occ-on')}},reduce?0:1100);
+      setTimeout(()=>{if(me===run)larp.classList.add('occ-on')},reduce?0:1100);
       setTimeout(()=>{if(me===run&&larp.classList.contains('occ-on'))root.classList.add('larp-solo')},reduce?60:1500);
       return}
     fls.forEach(f=>{f.zs=1;f.oy=0;
